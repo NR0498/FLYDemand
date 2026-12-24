@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secrets
+.env
+.env.example
+
+# Generated data (rebuild with: python -m flydemand.pipeline.run)
+data/
+
+# Frontend
+node_modules/
+dist/
+frontend/public/vendor/
