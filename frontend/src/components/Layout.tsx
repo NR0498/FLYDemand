@@ -98,7 +98,7 @@ function Footer({ onFeedback }: { onFeedback: () => void }) {
           <span>Real data: OurAirports · OpenFlights · World Bank Open Data · OpenSky Network. Fares are modelled.</span>
         </div>
         <div className="row wrap" style={{ gap: 16 }}>
-          <a href="http://127.0.0.1:8010/docs" target="_blank" rel="noreferrer">API docs</a>
+          <a href="/api/docs" target="_blank" rel="noreferrer">API docs</a>
           <Link to="/about">Data &amp; methods</Link>
           <button className="btn btn-sm" onClick={onFeedback}>Send feedback</button>
         </div>

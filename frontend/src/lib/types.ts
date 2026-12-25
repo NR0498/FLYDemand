@@ -42,7 +42,7 @@ export interface Meta {
 export type Aircraft = [string, string, string, number, number, number, number, number, number, boolean, string | null, number];
 export interface LiveSnapshot {
   time: number | null; fetched_at: number | null; age_s: number | null; next_refresh_s: number; stale: boolean;
-  error: string | null; authenticated: boolean; count: number; aircraft: Aircraft[];
+  error: string | null; authenticated: boolean; provider?: string; count: number; aircraft: Aircraft[];
   stats: { top_registration_countries: { country: string; aircraft: number }[]; median_altitude_m: number; above_10km: number };
   attribution: string;
 }

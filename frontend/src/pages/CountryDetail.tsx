@@ -3,7 +3,7 @@ import { Building2, Globe, Network, Plane, TrendingUp, Wallet } from "lucide-rea
 import { useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { axisProps, ChartTooltip, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, ChartTooltip, CURSOR_FILL, GRID, gridProps, INK2, Legend, SERIES } from "../components/charts/theme";
 import InsightsPanel from "../components/InsightsPanel";
 import { Card, DataBadge, ErrorState, Loading, Reveal, Stagger, StaggerItem, Stat, TierBadge } from "../components/ui";
 import { get } from "../lib/api";
@@ -83,10 +83,10 @@ export default function CountryDetail() {
               <div className="chart" role="img" aria-label="Demand index components">
                 <ResponsiveContainer>
                   <RadarChart data={radar} outerRadius="72%">
-                    <PolarGrid stroke="rgba(255,255,255,0.1)" />
-                    <PolarAngleAxis dataKey="k" tick={{ fill: "#bdb4d1", fontSize: 11 }} />
+                    <PolarGrid stroke={GRID} />
+                    <PolarAngleAxis dataKey="k" tick={{ fill: INK2, fontSize: 11 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar dataKey="v" stroke={SERIES[0]} strokeWidth={2} fill={SERIES[0]} fillOpacity={0.3} />
+                    <Radar dataKey="v" stroke={SERIES[0]} strokeWidth={2.2} fill={SERIES[0]} fillOpacity={0.26} />
                     <Tooltip content={ChartTooltip({ fmt: (v) => num(v), names: { v: "Percentile" } })} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -109,7 +109,7 @@ export default function CountryDetail() {
                   <BarChart data={d.destinations} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
                     <XAxis type="number" {...axisProps} />
                     <YAxis type="category" dataKey="country" {...axisProps} width={130} interval={0} />
-                    <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => `${v} routes`, names: { routes: "Direct routes" } })} />
+                    <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => `${v} routes`, names: { routes: "Direct routes" } })} />
                     <Bar dataKey="routes" fill={SERIES[2]} radius={[0, 4, 4, 0]} barSize={12} />
                   </BarChart>
                 </ResponsiveContainer>

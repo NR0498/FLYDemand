@@ -52,8 +52,9 @@ CREATE TABLE IF NOT EXISTS feedback (
 @contextmanager
 def db() -> Iterator[sqlite3.Connection]:
     global _initialised
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(settings.app_db_path, timeout=10)
+    db_path = settings.app_db_path
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(db_path, timeout=10)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     if not _initialised:

@@ -52,7 +52,7 @@ export default function FeedbackModal({ open, onClose }: { open: boolean; onClos
             </div>
             {state === "done" ? (
               <div className="stack" style={{ alignItems: "center", textAlign: "center", padding: "20px 0" }}>
-                <div className="stat-icon" style={{ width: 52, height: 52, background: "rgba(12,163,12,0.15)", color: "#b9f2b9" }}><Check size={26} /></div>
+                <div className="stat-icon" style={{ width: 52, height: 52, background: "var(--good-bg)", color: "var(--good)", borderColor: "var(--good-border)" }}><Check size={26} /></div>
                 <h3>Thank you!</h3>
                 <p className="muted">Your feedback went straight to the team.</p>
                 <button className="btn" onClick={onClose}>Close</button>
@@ -64,7 +64,7 @@ export default function FeedbackModal({ open, onClose }: { open: boolean; onClos
                   <div className="tag-list">
                     {CATEGORIES.map((c) => (
                       <button type="button" key={c.value} className={`suggestion ${category === c.value ? "on" : ""}`}
-                        style={category === c.value ? { borderColor: "var(--purple)", color: "var(--text)", background: "rgba(139,108,240,0.18)" } : undefined}
+                        style={category === c.value ? { borderColor: "var(--purple)", color: "var(--purple-deep)", background: "var(--lavender-soft)" } : undefined}
                         onClick={() => setCategory(c.value)}>{c.label}</button>
                     ))}
                   </div>

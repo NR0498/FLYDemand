@@ -35,6 +35,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(na
 log = logging.getLogger("flydemand.api")
 
 app = FastAPI(title="FLYDemand API", version=__version__,
+              docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url="/api/redoc",
               description="Global airline market demand analytics - real network & World Bank data, "
                           "simulated fares, ML analytics and AI insights.")
 app.add_middleware(GZipMiddleware, minimum_size=1024)

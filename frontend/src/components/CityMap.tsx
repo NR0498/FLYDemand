@@ -5,7 +5,7 @@ import type { Rec } from "../lib/types";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Bubble map of cities on a dark basemap. Size = inbound routes, colour = demand index (single-hue ramp). */
+/** Bubble map of cities on a soft pastel light basemap. Size = inbound routes, colour = demand index. */
 export default function CityMap({ cities, onSelect, height = 420 }: { cities: Rec[]; onSelect?: (c: Rec) => void; height?: number }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
@@ -19,9 +19,9 @@ export default function CityMap({ cities, onSelect, height = 420 }: { cities: Re
       style: {
         version: 8,
         sources: { base: { type: "raster", tileSize: 256, maxzoom: 16, attribution: "© Esri",
-          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"] } },
-        layers: [{ id: "bg", type: "background", paint: { "background-color": "#07050c" } },
-          { id: "base", type: "raster", source: "base", paint: { "raster-opacity": 0.85, "raster-hue-rotate": 30 } }],
+          tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"] } },
+        layers: [{ id: "bg", type: "background", paint: { "background-color": "#eef2fb" } },
+          { id: "base", type: "raster", source: "base", paint: { "raster-opacity": 0.92, "raster-saturation": -0.15 } }],
       },
     });
     map.current = m;
@@ -30,16 +30,16 @@ export default function CityMap({ cities, onSelect, height = 420 }: { cities: Re
     m.once("style.load", () => {
       m.addSource("cities", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "cities", type: "circle", source: "cities", paint: {
-        "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "inbound_routes"]], 2, 3, 15, 16],
-        "circle-color": ["interpolate", ["linear"], ["get", "city_demand_index"], 40, "#3b2a7a", 60, "#5b3fd6", 75, "#8b6cf0", 88, "#c6a4f5", 96, "#e6c15a"],
-        "circle-opacity": 0.85, "circle-stroke-color": "#15111d", "circle-stroke-width": 1,
+        "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "inbound_routes"]], 2, 3.5, 15, 16],
+        "circle-color": ["interpolate", ["linear"], ["get", "city_demand_index"], 40, "#c5b9f7", 60, "#9c8af2", 75, "#7c6ae6", 88, "#e08b67", 96, "#dc6b82"],
+        "circle-opacity": 0.88, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.3,
       } });
       const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
       m.on("mousemove", "cities", (e: MapLayerMouseEvent) => {
         const p = e.features?.[0]?.properties as Rec | undefined;
         if (!p) return;
         m.getCanvas().style.cursor = "pointer";
-        popup.setLngLat(e.lngLat).setHTML(`<b>${esc(p.city)}</b>, ${esc(p.country)}<br/><span style="color:#bdb4d1">Demand index ${Number(p.city_demand_index).toFixed(0)} · ${Number(p.inbound_routes)} inbound routes · ${esc(p.iatas)}</span>`).addTo(m);
+        popup.setLngLat(e.lngLat).setHTML(`<b>${esc(p.city)}</b>, ${esc(p.country)}<br/><span style="color:#544d72">Demand index ${Number(p.city_demand_index).toFixed(0)} · ${Number(p.inbound_routes)} inbound routes · ${esc(p.iatas)}</span>`).addTo(m);
       });
       m.on("mouseleave", "cities", () => { m.getCanvas().style.cursor = ""; popup.remove(); });
       m.on("click", "cities", (e: MapLayerMouseEvent) => { const p = e.features?.[0]?.properties; if (p) cb.current?.(p as Rec); });

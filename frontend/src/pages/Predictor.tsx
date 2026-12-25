@@ -3,7 +3,7 @@ import { CalendarDays, Loader2, PartyPopper, Plane, Search, Tag } from "lucide-r
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { axisProps, ChartTooltip, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, ChartTooltip, CURSOR_FILL, gridProps, INK2, Legend, SERIES } from "../components/charts/theme";
 import { Card, DataBadge, ErrorState, Note, Reveal, SectionHead, Stat } from "../components/ui";
 import { get, post } from "../lib/api";
 import { date, flag, km, pct, usd } from "../lib/format";
@@ -106,8 +106,8 @@ export default function Predictor() {
                       <CartesianGrid {...gridProps} />
                       <XAxis dataKey="lead_days" {...axisProps} tickFormatter={(v) => `${v}d`} />
                       <YAxis {...axisProps} tickFormatter={(v) => `$${v}`} width={60} />
-                      <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => usd(v), title: (l, p) => `${l} days before · book by ${date(p?.book_by)}${p?.bookable ? "" : " (passed)"}`, names: { predicted_fare: "Predicted fare" } })} />
-                      <Bar dataKey="predicted_fare" radius={[4, 4, 0, 0]} barSize={34} label={{ position: "top", fill: "#bdb4d1", fontSize: 11, formatter: (v: any) => usd(v) }}>
+                      <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => usd(v), title: (l, p) => `${l} days before · book by ${date(p?.book_by)}${p?.bookable ? "" : " (passed)"}`, names: { predicted_fare: "Predicted fare" } })} />
+                      <Bar dataKey="predicted_fare" radius={[6, 6, 0, 0]} barSize={34} label={{ position: "top", fill: INK2, fontSize: 11, formatter: (v: any) => usd(v) }}>
                         {curve.map((c) => <Cell key={c.lead_days} fill={c.lead_days === r.best.lead_days ? SERIES[1] : SERIES[0]} fillOpacity={c.bookable ? 1 : 0.3} />)}
                       </Bar>
                     </BarChart>

@@ -97,7 +97,7 @@ export function Register() {
         <PasswordField id="rp" value={password} onChange={setPassword} autoComplete="new-password" />
         {password && (
           <div className="stack" style={{ gap: 4 }}>
-            <div className="row" style={{ gap: 4 }}>{[0, 1, 2, 3].map((i) => <span key={i} style={{ flex: 1, height: 4, borderRadius: 2, background: i < s ? colors[s] : "rgba(255,255,255,0.08)" }} />)}</div>
+            <div className="row" style={{ gap: 4 }}>{[0, 1, 2, 3].map((i) => <span key={i} style={{ flex: 1, height: 4, borderRadius: 999, background: i < s ? colors[s] : "rgba(148,134,214,0.20)" }} />)}</div>
             <span className="faint" style={{ fontSize: "0.75rem" }}>{["Too weak", "Weak", "Okay", "Good", "Strong"][s]}: 8+ characters mixing letters and numbers or symbols</span>
           </div>
         )}

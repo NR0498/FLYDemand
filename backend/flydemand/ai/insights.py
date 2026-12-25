@@ -40,8 +40,8 @@ Return ONLY valid JSON matching this schema:
 
 
 def _db() -> sqlite3.Connection:
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(settings.data_dir / "ai_cache.sqlite")
+    cache_path = settings.seed_writable("ai_cache.sqlite")
+    con = sqlite3.connect(cache_path)
     con.execute("""CREATE TABLE IF NOT EXISTS insight_cache (
         cache_key TEXT PRIMARY KEY, scope TEXT, key TEXT, payload TEXT, created_at TEXT)""")
     return con

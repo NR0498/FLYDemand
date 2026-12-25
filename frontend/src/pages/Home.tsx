@@ -124,7 +124,7 @@ function WorldForecast() {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <Legend items={[{ label: "Actual (World Bank)", color: SERIES[0] }, { label: "Forecast", color: SERIES[1], dashed: true }, { label: "95% interval", color: "rgba(184,132,26,0.35)" }]} />
+      <Legend items={[{ label: "Actual (World Bank)", color: SERIES[0] }, { label: "Forecast", color: SERIES[1], dashed: true }, { label: "95% interval", color: "rgba(224,139,103,0.35)" }]} />
     </>
   );
 }
@@ -141,8 +141,8 @@ function TopMarkets() {
           style={{ background: "none", border: 0, cursor: "pointer", padding: "4px 0", textAlign: "left", width: "100%" }}>
           <span className="faint mono" style={{ width: 20 }}>{i + 1}</span>
           <span style={{ width: 170 }}>{flag(c.iso2)} {c.country}</span>
-          <span style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.05)" }}>
-            <motion.span style={{ display: "block", height: "100%", borderRadius: 4, background: SERIES[0] }} initial={{ width: 0 }} whileInView={{ width: `${c.demand_index}%` }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.1 + i * 0.05 }} />
+          <span style={{ flex: 1, height: 8, borderRadius: 999, background: "rgba(165,148,249,0.16)" }}>
+            <motion.span style={{ display: "block", height: "100%", borderRadius: 999, background: "linear-gradient(90deg, var(--lavender), var(--purple))" }} initial={{ width: 0 }} whileInView={{ width: `${c.demand_index}%` }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.1 + i * 0.05 }} />
           </span>
           <b className="mono" style={{ width: 36, textAlign: "right" }}>{num(c.demand_index)}</b>
           <TierBadge tier={c.tier} />

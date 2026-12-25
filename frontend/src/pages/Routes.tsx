@@ -3,7 +3,7 @@ import { ChevronDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
-import { axisProps, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, gridProps, Legend, SERIES, SURFACE } from "../components/charts/theme";
 import { Card, DataBadge, ErrorState, Loading, Reveal, SectionHead } from "../components/ui";
 import { get } from "../lib/api";
 import { CONTINENTS, int, km, pct, usd } from "../lib/format";
@@ -136,7 +136,7 @@ export default function RoutesPage() {
                     <XAxis type="number" dataKey="distance_km" name="Distance" {...axisProps} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k km`} />
                     <YAxis type="number" dataKey="median_fare" name="Median fare" {...axisProps} tickFormatter={(v) => `$${v}`} width={56} />
                     <ZAxis type="number" dataKey="pax_per_day" range={[30, 260]} />
-                    <Tooltip cursor={{ strokeDasharray: "3 3", stroke: "rgba(255,255,255,0.2)" }} content={({ active, payload }: any) => {
+                    <Tooltip cursor={{ strokeDasharray: "3 3", stroke: "rgba(113,105,145,0.35)" }} content={({ active, payload }: any) => {
                       if (!active || !payload?.length) return null;
                       const r = payload[0].payload as RouteSummary;
                       return <div className="viz-tooltip"><div className="t-title">{r.route} · {r.origin_city} → {r.destination_city}</div>
@@ -145,7 +145,7 @@ export default function RoutesPage() {
                         <div className="t-row"><span>Pax/day</span><b>{int(r.pax_per_day)}</b></div></div>;
                     }} />
                     {scatter.map((s) => (
-                      <Scatter key={s.h} name={s.h} data={s.data} fill={HAUL_COLOR[s.h]} fillOpacity={0.75} stroke="#15111d" strokeWidth={1}
+                      <Scatter key={s.h} name={s.h} data={s.data} fill={HAUL_COLOR[s.h]} fillOpacity={0.78} stroke={SURFACE} strokeWidth={1.2}
                         onClick={(d: any) => nav(`/routes/${d.route ?? d.payload?.route}`)} style={{ cursor: "pointer" }} />
                     ))}
                   </ScatterChart>

@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
-import { axisProps, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, gridProps, Legend, SERIES, SURFACE } from "../components/charts/theme";
 import CityMap from "../components/CityMap";
 import { Card, DataBadge, ErrorState, Loading, Reveal, SectionHead, TierBadge } from "../components/ui";
 import { get } from "../lib/api";
@@ -57,7 +57,7 @@ export default function Countries() {
           {cities.isLoading ? <Loading height={420} /> : <CityMap cities={filteredCities} onSelect={(c) => nav(`/countries/${c.iso2}`)} />}
           <div className="row" style={{ gap: 8, marginTop: 10, fontSize: "0.75rem" }}>
             <span className="faint">Lower demand</span>
-            <span style={{ width: 160, height: 8, borderRadius: 4, background: "linear-gradient(90deg,#3b2a7a,#5b3fd6,#8b6cf0,#c6a4f5,#e6c15a)" }} />
+            <span style={{ width: 160, height: 8, borderRadius: 999, background: "linear-gradient(90deg,#c5b9f7,#9c8af2,#7c6ae6,#e08b67,#dc6b82)" }} />
             <span className="faint">Higher demand</span>
           </div>
         </Card>
@@ -69,7 +69,7 @@ export default function Countries() {
             {countries.error ? <ErrorState error={countries.error} /> : !countries.data ? <Loading height={420} /> : (
               <div className="table-wrap" style={{ maxHeight: 560, overflowY: "auto" }}>
                 <table className="data">
-                  <thead style={{ position: "sticky", top: 0, background: "rgba(16,12,26,0.96)", zIndex: 1 }}><tr>
+                  <thead style={{ position: "sticky", top: 0, background: "rgba(250,248,255,0.97)", backdropFilter: "blur(8px)", zIndex: 1 }}><tr>
                     <th>#</th><th>Country</th><th>Tier</th>
                     {SORTS.map((s) => (
                       <th key={s.key} className="num sortable" onClick={() => (sort === s.key ? setAsc(!asc) : (setSort(s.key), setAsc(false)))} aria-sort={sort === s.key ? (asc ? "ascending" : "descending") : undefined}>
@@ -113,7 +113,7 @@ export default function Countries() {
                       <div className="t-row"><span>Growth to 2030</span><b>{pct(c.tourism_cagr_to_2030, 1)}/yr</b></div>
                       <div className="t-row"><span>Demand index</span><b>{num(c.demand_index)}</b></div></div>;
                   }} />
-                  {scatter.map((s) => <Scatter key={s.t} data={s.data} fill={TIER_COLOR[s.t]} fillOpacity={0.8} stroke="#15111d" onClick={(d: any) => nav(`/countries/${d.iso2 ?? d.payload?.iso2}`)} style={{ cursor: "pointer" }} />)}
+                  {scatter.map((s) => <Scatter key={s.t} data={s.data} fill={TIER_COLOR[s.t]} fillOpacity={0.82} stroke={SURFACE} strokeWidth={1.2} onClick={(d: any) => nav(`/countries/${d.iso2 ?? d.payload?.iso2}`)} style={{ cursor: "pointer" }} />)}
                 </ScatterChart>
               </ResponsiveContainer>
             </div>

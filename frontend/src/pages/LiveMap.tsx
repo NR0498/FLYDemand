@@ -23,9 +23,9 @@ const SATELLITE_STYLE: StyleSpecification = {
     },
   },
   layers: [
-    { id: "bg", type: "background", paint: { "background-color": "#07050c" } },
-    { id: "imagery", type: "raster", source: "imagery", paint: { "raster-saturation": -0.25, "raster-brightness-max": 0.82, "raster-contrast": 0.08 } },
-    { id: "labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.75 } },
+    { id: "bg", type: "background", paint: { "background-color": "#dce8fa" } },
+    { id: "imagery", type: "raster", source: "imagery", paint: { "raster-saturation": -0.18, "raster-brightness-max": 0.96, "raster-contrast": 0.04 } },
+    { id: "labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.8 } },
   ],
 };
 
@@ -125,21 +125,21 @@ export default function LiveMap() {
       m.addImage("plane", planeImage(), { sdf: true, pixelRatio: 2 });
       m.addSource("routes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "routes-glow", type: "line", source: "routes", layout: { "line-cap": "round" },
-        paint: { "line-color": "#e6c15a", "line-opacity": 0.1, "line-width": ["interpolate", ["linear"], ["get", "w"], 0, 3, 1, 7], "line-blur": 3 } });
+        paint: { "line-color": "#f7b796", "line-opacity": 0.18, "line-width": ["interpolate", ["linear"], ["get", "w"], 0, 3, 1, 7], "line-blur": 3 } });
       m.addLayer({ id: "routes", type: "line", source: "routes", layout: { "line-cap": "round" },
-        paint: { "line-color": "#e6c15a", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["get", "w"], 0, 0.8, 1, 2.4], "line-dasharray": [2, 1.4] } });
+        paint: { "line-color": "#f7b796", "line-opacity": 0.65, "line-width": ["interpolate", ["linear"], ["get", "w"], 0, 0.9, 1, 2.5], "line-dasharray": [2, 1.4] } });
       m.addSource("aircraft", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({
         id: "aircraft", type: "symbol", source: "aircraft",
         layout: {
           "icon-image": "plane", "icon-rotate": ["get", "h"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true,
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 1, 0.32, 4, 0.5, 8, 0.85],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 1, 0.34, 4, 0.52, 8, 0.88],
         },
         paint: {
-          // altitude ramp: low = deep purple -> cruise = gold
-          "icon-color": ["case", ["==", ["get", "sel"], 1], "#ff5a60",
-            ["interpolate", ["linear"], ["get", "alt"], 0, "#5b3fd6", 3000, "#8b6cf0", 7000, "#c6a4f5", 10000, "#e6c15a", 12500, "#fff1c2"]],
-          "icon-halo-color": "rgba(0,0,0,0.6)", "icon-halo-width": 1,
+          // altitude ramp: low = soft iris -> mid = pastel mint -> cruise = warm peach cream
+          "icon-color": ["case", ["==", ["get", "sel"], 1], "#e85d75",
+            ["interpolate", ["linear"], ["get", "alt"], 0, "#7c6ae6", 3000, "#a594f9", 7000, "#79d4c7", 10000, "#f7b796", 12500, "#fff0dd"]],
+          "icon-halo-color": "rgba(35,31,54,0.65)", "icon-halo-width": 1.1,
         },
       });
       m.on("click", "aircraft", (e) => { const f = e.features?.[0]; if (f) { setSelected(String(f.properties!.id)); setRoutePopup(null); } });
@@ -211,14 +211,15 @@ export default function LiveMap() {
       <div className="glass map-overlay map-panel" style={{ background: "var(--glass-strong)" }}>
         <div className="row between">
           <span className="eyebrow"><span className="live-dot" /> Live world air traffic</span>
-          <span className="badge badge-live"><Radio size={11} />OpenSky</span>
+          <span className="badge badge-live"><Radio size={11} />{d?.provider ?? "Live"}</span>
         </div>
         <div className="stat-value" style={{ fontSize: "2rem" }}>{d ? int(visible.length) : "…"}</div>
         <div className="faint" style={{ fontSize: "0.8rem" }}>
-          {d ? <>aircraft airborne{visible.length !== d.count && ` (of ${int(d.count)})`} · snapshot {ago(d.fetched_at)} · next in {Math.ceil(d.next_refresh_s / 60)} min</> : "Loading live positions…"}
+          {d ? <>aircraft airborne{visible.length !== d.count && ` (of ${int(d.count)})`} · snapshot {ago(d.fetched_at)} · next in {Math.max(1, Math.ceil(d.next_refresh_s / 60))} min</> : "Loading live positions…"}
         </div>
-        {d?.stale && <div className="alert alert-error" style={{ marginTop: 10, fontSize: "0.78rem" }}>{d.error} (showing last snapshot)</div>}
-        {d && !d.authenticated && <p className="faint" style={{ fontSize: "0.72rem", marginTop: 6 }}>Positions are dead-reckoned between snapshots. Add free OpenSky credentials for ~90 s refreshes.</p>}
+        {d?.stale && d.error && <div className="alert alert-error" style={{ marginTop: 10, fontSize: "0.78rem" }}>{d.error}</div>}
+        {d && !d.authenticated && d.provider !== "ADSB.lol" && <p className="faint" style={{ fontSize: "0.72rem", marginTop: 6 }}>Positions are dead-reckoned between snapshots. Add free OpenSky credentials for ~90 s refreshes.</p>}
+        {d && d.provider === "ADSB.lol" && <p className="faint" style={{ fontSize: "0.72rem", marginTop: 6 }}>Live global hub radar via ADSB.lol · positions smoothly dead-reckoned between 90 s refreshes.</p>}
 
         <div className="divider" />
         <div className="field">
@@ -253,7 +254,7 @@ export default function LiveMap() {
               return (
                 <button key={c.country} className="row" onClick={() => setSearch(c.country)} style={{ width: "100%", background: "none", border: 0, cursor: "pointer", padding: "3px 0", fontSize: "0.8rem" }}>
                   <span style={{ width: 110, textAlign: "left" }} className="muted">{c.country}</span>
-                  <span style={{ flex: 1, height: 6, borderRadius: 4, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+                  <span style={{ flex: 1, height: 6, borderRadius: 4, background: "rgba(148,134,214,0.16)", overflow: "hidden" }}>
                     <span style={{ display: "block", height: "100%", width: `${(c.aircraft / max) * 100}%`, background: "var(--series-1)", borderRadius: 4 }} />
                   </span>
                   <span className="mono" style={{ width: 44, textAlign: "right" }}>{big(c.aircraft)}</span>

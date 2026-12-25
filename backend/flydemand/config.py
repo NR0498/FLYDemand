@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -73,18 +75,44 @@ class Settings:
     opensky_client_secret: str = field(default_factory=lambda: os.environ.get("OPENSKY_CLIENT_SECRET", ""))
 
     @property
+    def writable_data_dir(self) -> Path:
+        """Writable state directory (SQLite, live cache). Uses /tmp on read-only serverless hosts."""
+        override = os.environ.get("FLY_WRITABLE_DIR")
+        if override:
+            return Path(override)
+        if os.environ.get("VERCEL"):
+            return Path(tempfile.gettempdir()) / "flydemand"
+        return self.data_dir
+
+    def seed_writable(self, rel_path: str) -> Path:
+        """Return writable path for `rel_path`, seeding from bundled read-only `data_dir` if present."""
+        dst = self.writable_data_dir / rel_path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if self.writable_data_dir != self.data_dir and not dst.exists():
+            src = self.data_dir / rel_path
+            if src.exists():
+                try:
+                    shutil.copy2(src, dst)
+                except OSError:
+                    pass
+        return dst
+
+    @property
     def app_db_path(self) -> Path:
-        return self.data_dir / "app.sqlite"
+        return self.seed_writable("app.sqlite")
 
     @property
     def jwt_secret(self) -> str:
-        """FLY_JWT_SECRET if set, else a random secret generated once and kept in data/."""
+        """FLY_JWT_SECRET if set, else a random secret generated once and kept in writable data dir."""
         if self.jwt_secret_env:
             return self.jwt_secret_env
         import secrets
-        p = self.data_dir / ".jwt_secret"
+        bundled = self.data_dir / ".jwt_secret"
+        if bundled.exists():
+            return bundled.read_text().strip()
+        p = self.writable_data_dir / ".jwt_secret"
         if not p.exists():
-            self.data_dir.mkdir(parents=True, exist_ok=True)
+            p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(secrets.token_urlsafe(48))
         return p.read_text().strip()
 

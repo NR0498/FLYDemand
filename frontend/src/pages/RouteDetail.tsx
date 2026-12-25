@@ -3,7 +3,7 @@ import { ArrowLeftRight, Bookmark, BookmarkPlus, CalendarDays, Plane, Tag, Trend
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from "recharts";
-import { axisProps, ChartTooltip, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, ChartTooltip, CURSOR_FILL, gridProps, INK2, Legend, SERIES, SURFACE } from "../components/charts/theme";
 import InsightsPanel from "../components/InsightsPanel";
 import { Card, DataBadge, ErrorState, Loading, Reveal, Segmented, Stagger, StaggerItem, Stat } from "../components/ui";
 import { api, get } from "../lib/api";
@@ -80,13 +80,13 @@ export default function RouteDetail() {
                   <XAxis dataKey="lead_days" {...axisProps} tickFormatter={(v) => `${v}d`} />
                   <YAxis {...axisProps} tickFormatter={(v) => `$${v}`} width={56} />
                   <Tooltip content={ChartTooltip({ fmt: (v) => (Array.isArray(v) ? `${usd(v[0])}–${usd(v[1])}` : usd(v)), title: (l) => `${l} days before departure`, names: { median_fare: "Median", band: "10–90% range" } })} />
-                  <Area dataKey="band" stroke="none" fill={SERIES[0]} fillOpacity={0.16} />
-                  <Line dataKey="median_fare" stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4, fill: SERIES[0], stroke: "#15111d", strokeWidth: 2 }} />
-                  <ReferenceLine x={s.best_lead_days} stroke={SERIES[1]} strokeDasharray="4 4" label={{ value: "best", fill: "#e6c15a", fontSize: 11, position: "top" }} />
+                  <Area dataKey="band" stroke="none" fill={SERIES[0]} fillOpacity={0.18} />
+                  <Line dataKey="median_fare" stroke={SERIES[0]} strokeWidth={2.2} dot={{ r: 4, fill: SERIES[0], stroke: SURFACE, strokeWidth: 2 }} />
+                  <ReferenceLine x={s.best_lead_days} stroke={SERIES[1]} strokeDasharray="4 4" label={{ value: "best", fill: SERIES[1], fontSize: 11, position: "top" }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
-            <Legend items={[{ label: "Median fare", color: SERIES[0] }, { label: "10–90% range", color: "rgba(139,108,240,0.35)" }, { label: "Cheapest lead time", color: SERIES[1], dashed: true }]} />
+            <Legend items={[{ label: "Median fare", color: SERIES[0] }, { label: "10–90% range", color: "rgba(124,106,230,0.30)" }, { label: "Cheapest lead time", color: SERIES[1], dashed: true }]} />
           </Card>
         </Reveal>
         <Reveal delay={0.1}>
@@ -98,14 +98,14 @@ export default function RouteDetail() {
                   <XAxis dataKey="departure_date" {...axisProps} tickFormatter={(v) => date(v)} minTickGap={40} />
                   <YAxis {...axisProps} tickFormatter={(v) => `$${v}`} width={56} domain={["auto", "auto"]} />
                   <Tooltip content={ChartTooltip({ fmt: (v) => usd(v), title: (l, p) => `${date(l, { weekday: "short", month: "short", day: "numeric" })}${p?.holiday ? " · holiday window" : ""}`, names: { median_fare: "Median fare", min_fare: "Cheapest carrier" } })} />
-                  {daily.filter((r) => r.holiday).map((r) => <ReferenceLine key={r.departure_date} x={r.departure_date} stroke="rgba(224,70,75,0.22)" strokeWidth={6} />)}
-                  <ReferenceLine x={today} stroke="rgba(255,255,255,0.4)" strokeDasharray="3 3" label={{ value: "today", fill: "#bdb4d1", fontSize: 11, position: "top" }} />
+                  {daily.filter((r) => r.holiday).map((r) => <ReferenceLine key={r.departure_date} x={r.departure_date} stroke="rgba(220,107,130,0.24)" strokeWidth={6} />)}
+                  <ReferenceLine x={today} stroke="rgba(113,105,145,0.45)" strokeDasharray="3 3" label={{ value: "today", fill: INK2, fontSize: 11, position: "top" }} />
                   <Line dataKey="median_fare" stroke={SERIES[0]} strokeWidth={2} dot={false} />
                   <Line dataKey="min_fare" stroke={SERIES[2]} strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <Legend items={[{ label: "Median fare", color: SERIES[0] }, { label: "Cheapest carrier", color: SERIES[2] }, { label: "Holiday window", color: "rgba(224,70,75,0.4)" }]} />
+            <Legend items={[{ label: "Median fare", color: SERIES[0] }, { label: "Cheapest carrier", color: SERIES[2] }, { label: "Holiday window", color: "rgba(220,107,130,0.42)" }]} />
           </Card>
         </Reveal>
       </section>
@@ -119,8 +119,8 @@ export default function RouteDetail() {
                   <CartesianGrid {...gridProps} horizontal={false} vertical />
                   <XAxis type="number" {...axisProps} tickFormatter={(v) => `$${v}`} />
                   <YAxis type="category" dataKey="airline" {...axisProps} width={140} />
-                  <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => usd(v), names: { median_fare: "Median fare" }, title: (l, p) => `${l}${p?.is_lcc ? " · low-cost" : ""}` })} />
-                  <Bar dataKey="median_fare" radius={[0, 4, 4, 0]} barSize={18} fill={SERIES[0]} label={{ position: "right", fill: "#bdb4d1", fontSize: 11, formatter: (v: any) => usd(v) }} />
+                  <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => usd(v), names: { median_fare: "Median fare" }, title: (l, p) => `${l}${p?.is_lcc ? " · low-cost" : ""}` })} />
+                  <Bar dataKey="median_fare" radius={[0, 6, 6, 0]} barSize={18} fill={SERIES[0]} label={{ position: "right", fill: INK2, fontSize: 11, formatter: (v: any) => usd(v) }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -134,7 +134,7 @@ export default function RouteDetail() {
                   <CartesianGrid {...gridProps} />
                   <XAxis dataKey="day" {...axisProps} />
                   <YAxis {...axisProps} tickFormatter={(v) => `$${v}`} width={56} domain={["auto", "auto"]} />
-                  <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => usd(v), names: { median_fare: "Median fare" } })} />
+                  <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => usd(v), names: { median_fare: "Median fare" } })} />
                   <Bar dataKey="median_fare" radius={[4, 4, 0, 0]} fill={SERIES[1]} barSize={28} />
                 </BarChart>
               </ResponsiveContainer>

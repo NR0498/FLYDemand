@@ -3,7 +3,7 @@ import { CheckCircle2, Database, FlaskConical, Network, ShieldCheck, Sparkles, X
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { axisProps, ChartTooltip, gridProps, Legend, SERIES } from "../components/charts/theme";
+import { axisProps, ChartTooltip, CURSOR_FILL, gridProps, INK2, Legend, SERIES } from "../components/charts/theme";
 import { Card, DataBadge, ErrorState, Loading, Reveal, SectionHead, Segmented, Stagger, StaggerItem } from "../components/ui";
 import { get } from "../lib/api";
 import { CONTINENTS, date, int, num, pct, pValue, usd } from "../lib/format";
@@ -25,7 +25,7 @@ function Tests() {
             <div className="row between" style={{ marginBottom: 8 }}>
               <DataBadge kind={t.data === "real" ? "real" : "simulated"} />
               {t.significant
-                ? <span className="row" style={{ gap: 4, fontSize: "0.75rem", color: "#b9f2b9" }}><CheckCircle2 size={13} />significant</span>
+                ? <span className="row" style={{ gap: 4, fontSize: "0.75rem", color: "var(--good)", fontWeight: 600 }}><CheckCircle2 size={13} />significant</span>
                 : <span className="row" style={{ gap: 4, fontSize: "0.75rem", color: "var(--text-3)" }}><XCircle size={13} />not significant</span>}
             </div>
             <p style={{ fontSize: "0.9rem", fontWeight: 600 }}>{t.question}</p>
@@ -54,8 +54,8 @@ function Drivers() {
             <BarChart data={imp} layout="vertical" margin={{ top: 0, right: 48, left: 10, bottom: 0 }}>
               <XAxis type="number" {...axisProps} tickFormatter={(v) => pct(v, 0)} />
               <YAxis type="category" dataKey="label" {...axisProps} width={170} interval={0} />
-              <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => pct(v, 1), names: { share: "Share of explained variance" } })} />
-              <Bar dataKey="share" fill={SERIES[0]} radius={[0, 4, 4, 0]} barSize={14} label={{ position: "right", fill: "#bdb4d1", fontSize: 11, formatter: (v: any) => pct(v, 1) }} />
+              <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => pct(v, 1), names: { share: "Share of explained variance" } })} />
+              <Bar dataKey="share" fill={SERIES[0]} radius={[0, 6, 6, 0]} barSize={14} label={{ position: "right", fill: INK2, fontSize: 11, formatter: (v: any) => pct(v, 1) }} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -138,8 +138,8 @@ function Seasonality() {
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="day" {...axisProps} />
               <YAxis {...axisProps} width={44} />
-              <ReferenceLine y={0} stroke="rgba(255,255,255,0.25)" />
-              <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => `${v > 0 ? "+" : ""}${num(v, 1)} pts`, names: { v: "Weekly effect" } })} />
+              <ReferenceLine y={0} stroke="rgba(113,105,145,0.35)" />
+              <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => `${v > 0 ? "+" : ""}${num(v, 1)} pts`, names: { v: "Weekly effect" } })} />
               <Bar dataKey="v" radius={[4, 4, 4, 4]} barSize={24}>
                 {weekly.map((w) => <Cell key={w.day} fill={w.v >= 0 ? SERIES[3] : SERIES[2]} />)}
               </Bar>
@@ -187,7 +187,7 @@ function Segments() {
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="k" {...axisProps} tickFormatter={(v) => `k=${v}`} />
               <YAxis {...axisProps} width={44} tickFormatter={(v) => num(v, 2)} />
-              <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => num(v, 3), names: { v: "Silhouette" } })} />
+              <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => num(v, 3), names: { v: "Silhouette" } })} />
               <Bar dataKey="v" radius={[4, 4, 0, 0]} barSize={26}>{sil.map((s) => <Cell key={s.k} fill={s.k === meta.k ? SERIES[1] : SERIES[0]} fillOpacity={s.k === meta.k ? 1 : 0.55} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -205,9 +205,9 @@ function NetworkSection() {
   const names: Record<string, string> = { AF: "Africa", AS: "Asia", EU: "Europe", NA: "N. America", OC: "Oceania", SA: "S. America" };
   const conts = ["AF", "AS", "EU", "NA", "OC", "SA"];
   const max = Math.max(...(flows.data ?? []).map((f) => f.routes), 1);
-  const ramp = (v: number) => { // single-hue purple, magnitude
+  const ramp = (v: number) => { // single-hue pastel iris ramp on light surface
     const t = Math.sqrt(v / max);
-    return `rgba(139,108,240,${0.08 + t * 0.85})`;
+    return `rgba(124,106,230,${0.08 + t * 0.72})`;
   };
   return (
     <div className="grid g-2">
@@ -218,7 +218,7 @@ function NetworkSection() {
               <BarChart data={hubs.data!.map((h) => ({ ...h, label: `${h.iata} · ${h.city}`, pr: h.pagerank * 1000 }))} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" {...axisProps} tickFormatter={(v) => num(v, 1)} />
                 <YAxis type="category" dataKey="label" {...axisProps} width={150} interval={0} />
-                <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v, r) => `${num(v, 2)}‰ · ${r?.payload?.destinations} destinations`, names: { pr: "PageRank" } })} />
+                <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v, r) => `${num(v, 2)}‰ · ${r?.payload?.destinations} destinations`, names: { pr: "PageRank" } })} />
                 <Bar dataKey="pr" fill={SERIES[0]} radius={[0, 4, 4, 0]} barSize={14} />
               </BarChart>
             </ResponsiveContainer>
@@ -235,7 +235,7 @@ function NetworkSection() {
                   const f = flows.data!.find((x) => x.from === o && x.to === d);
                   const v = f?.routes ?? 0;
                   return <td key={d} className="num" title={`${names[o]} → ${names[d]}: ${int(v)} routes`}
-                    style={{ background: ramp(v), border: "2px solid #15111d", borderRadius: 6, color: v / max > 0.35 ? "#fff" : "var(--text-2)" }}>{int(v)}</td>;
+                    style={{ background: ramp(v), border: "2px solid #ffffff", borderRadius: 8, color: v / max > 0.35 ? "#ffffff" : "var(--text)" }}>{int(v)}</td>;
                 })}</tr>))}</tbody>
             </table>
           </div>
@@ -268,7 +268,7 @@ function Deals() {
           <tbody>{(q.data!.items as Rec[]).map((a, i) => (
             <tr key={i}><td><Link to={`/routes/${a.route}`}><b>{a.route}</b></Link></td><td>{a.airline}</td><td className="muted">{a.cabin}</td><td>{date(a.departure_date)}</td>
               <td className="num"><b>{usd(a.fare_usd)}</b></td><td className="num muted">{usd(a.predicted_fare)}</td>
-              <td className="num" style={{ color: a.kind === "deal" ? "#9fe6c9" : "#ffb3b5" }}>{pct(a.pct_vs_expected, 0, true)}</td></tr>))}
+              <td className="num" style={{ color: a.kind === "deal" ? "var(--good)" : "var(--critical)", fontWeight: 600 }}>{pct(a.pct_vs_expected, 0, true)}</td></tr>))}
             {!(q.data!.items as Rec[]).length && <tr><td colSpan={7} className="empty">No upcoming {kind === "deal" ? "deals" : "spikes"} detected.</td></tr>}</tbody>
         </table></div>
       )}
@@ -288,7 +288,7 @@ function Carriers() {
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 48, left: 10, bottom: 0 }}>
             <XAxis type="number" {...axisProps} tickFormatter={(v) => `$${v}`} />
             <YAxis type="category" dataKey="airline" {...axisProps} width={150} interval={0} />
-            <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v, r) => `${usd(v, 1)} · ${r?.payload?.routes} routes`, names: { fare_per_100km: "$/100 km" }, title: (l, p) => `${l}${p?.is_lcc ? " (low-cost)" : ""}` })} />
+            <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v, r) => `${usd(v, 1)} · ${r?.payload?.routes} routes`, names: { fare_per_100km: "$/100 km" }, title: (l, p) => `${l}${p?.is_lcc ? " (low-cost)" : ""}` })} />
             <Bar dataKey="fare_per_100km" radius={[0, 4, 4, 0]} barSize={13}>{data.map((c) => <Cell key={c.carrier} fill={c.is_lcc ? SERIES[1] : SERIES[0]} />)}</Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -311,7 +311,7 @@ function DataQuality() {
           <thead><tr><th>Dataset</th><th>Check</th><th className="num">Value</th><th>Status</th></tr></thead>
           <tbody>{checks.map((c, i) => (
             <tr key={i}><td className="muted">{c.dataset}</td><td>{c.check.replaceAll("_", " ")}</td><td className="num">{int(c.value)}</td>
-              <td>{c.passed ? <span className="row" style={{ gap: 4, color: "#b9f2b9" }}><CheckCircle2 size={13} />pass</span> : <span className="row" style={{ gap: 4, color: "#ffb3b5" }}><XCircle size={13} />fail</span>}</td></tr>))}</tbody>
+              <td>{c.passed ? <span className="row" style={{ gap: 4, color: "var(--good)", fontWeight: 600 }}><CheckCircle2 size={13} />pass</span> : <span className="row" style={{ gap: 4, color: "var(--critical)", fontWeight: 600 }}><XCircle size={13} />fail</span>}</td></tr>))}</tbody>
         </table></div>
       </Card>
       <Card title="Analytics jobs" subtitle="Run time per job on the latest build (seconds)">
@@ -321,7 +321,7 @@ function DataQuality() {
               <BarChart data={Object.entries(timings).map(([k, v]) => ({ k: k.replaceAll("_", " "), v })).sort((a, b) => b.v - a.v)} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" {...axisProps} />
                 <YAxis type="category" dataKey="k" {...axisProps} width={150} interval={0} />
-                <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={ChartTooltip({ fmt: (v) => `${num(v, 2)} s`, names: { v: "Run time" } })} />
+                <Tooltip cursor={{ fill: CURSOR_FILL }} content={ChartTooltip({ fmt: (v) => `${num(v, 2)} s`, names: { v: "Run time" } })} />
                 <Bar dataKey="v" fill={SERIES[2]} radius={[0, 4, 4, 0]} barSize={12} />
               </BarChart>
             </ResponsiveContainer>

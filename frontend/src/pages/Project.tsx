@@ -83,9 +83,14 @@ function Faq() {
 
 function Architecture() {
   const box = (title: string, sub: string, tone: "real" | "proc" | "ai" | "ui") => {
-    const c = { real: "rgba(31,158,166,0.45)", proc: "rgba(139,108,240,0.5)", ai: "rgba(230,193,90,0.5)", ui: "rgba(224,70,75,0.45)" }[tone];
+    const styles = {
+      real: { borderColor: "rgba(54,169,160,0.45)", background: "rgba(230,248,245,0.75)" },
+      proc: { borderColor: "rgba(124,106,230,0.42)", background: "rgba(237,233,254,0.75)" },
+      ai: { borderColor: "rgba(224,139,103,0.45)", background: "rgba(255,240,231,0.8)" },
+      ui: { borderColor: "rgba(220,107,130,0.42)", background: "rgba(253,238,242,0.78)" },
+    }[tone];
     return (
-      <div className="glass" style={{ padding: "12px 14px", borderColor: c, textAlign: "center" }}>
+      <div className="glass" style={{ padding: "12px 14px", borderColor: styles.borderColor, background: styles.background, textAlign: "center" }}>
         <b style={{ fontSize: "0.88rem" }}>{title}</b>
         <div className="faint" style={{ fontSize: "0.74rem", marginTop: 2 }}>{sub}</div>
       </div>
@@ -113,8 +118,8 @@ function Architecture() {
         {box("FastAPI", "REST · auth · rate limits · Resend · OpenSky cache", "ui")}{box("React website", "maps · charts · chat · accounts", "ui")}
       </div>
       <div className="legend" style={{ marginTop: 14, justifyContent: "center" }}>
-        <span><i style={{ background: "#1f9ea6" }} />Real data sources</span><span><i style={{ background: "#8b6cf0" }} />Processing & analytics</span>
-        <span><i style={{ background: "#e6c15a" }} />AI</span><span><i style={{ background: "#e0464b" }} />Serving layer</span>
+        <span><i style={{ background: "var(--series-3)" }} />Real data sources</span><span><i style={{ background: "var(--series-1)" }} />Processing & analytics</span>
+        <span><i style={{ background: "var(--series-2)" }} />AI</span><span><i style={{ background: "var(--series-4)" }} />Serving layer</span>
       </div>
     </div>
   );
@@ -189,7 +194,7 @@ export default function Project() {
               <div className="glass card" style={{ height: "100%" }}>
                 <div className="row between">
                   <div className="stat-icon">{s.icon}</div>
-                  <span style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "2rem", color: "rgba(230,193,90,0.35)" }}>0{i + 1}</span>
+                  <span style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "2rem", color: "rgba(224,139,103,0.42)" }}>0{i + 1}</span>
                 </div>
                 <h3 style={{ marginTop: 12 }}>{s.title}</h3>
                 <p className="muted" style={{ fontSize: "0.9rem", marginTop: 6 }}>{s.text}</p>

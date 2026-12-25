@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
-/** Validated categorical order (dark surface #15111d). Red is 4th and never adjacent to gold. */
-export const SERIES = ["#8b6cf0", "#b8841a", "#1f9ea6", "#e0464b"] as const;
-/** Single-hue purple ramp for magnitude (light -> dark on a dark surface = low -> high reads as dim -> bright). */
-export const SEQ_PURPLE = ["#3b2a7a", "#5b3fd6", "#7a5cf0", "#a68cff", "#d2c4ff"];
-export const GRID = "rgba(255,255,255,0.07)";
-export const AXIS = "#6f6785";
-export const INK2 = "#bdb4d1";
+/** Soft pastel categorical order (light frosted surface #ffffff). Color-blind-safe & high contrast. */
+export const SERIES = ["#7c6ae6", "#e08b67", "#36a9a0", "#dc6b82"] as const;
+/** Single-hue pastel lavender-to-iris ramp for magnitude on light surfaces. */
+export const SEQ_PURPLE = ["#e6e1fb", "#c5b9f7", "#a594f9", "#7c6ae6", "#5a49c4"];
+export const GRID = "rgba(113, 105, 145, 0.14)";
+export const AXIS = "#6c648b";
+export const INK2 = "#544d72";
+export const SURFACE = "#ffffff";
+export const CURSOR_FILL = "rgba(165, 148, 249, 0.12)";
 
 export const axisProps = {
   stroke: AXIS,
@@ -20,7 +22,7 @@ export const gridProps = { stroke: GRID, strokeDasharray: "0", vertical: false }
 interface TipRow { name?: ReactNode; value?: unknown; color?: string; payload?: any; dataKey?: unknown }
 interface TipProps { active?: boolean; payload?: readonly TipRow[]; label?: unknown }
 
-/** Glass tooltip. `fmt` formats values; `title` formats the label. */
+/** Pastel frosted-glass tooltip. `fmt` formats values; `title` formats the label. */
 export function ChartTooltip({ fmt = (v) => String(v), title, names }:
   { fmt?: (v: any, row?: TipRow) => ReactNode; title?: (label: any, payload?: any) => ReactNode; names?: Record<string, string> }) {
   return function Tip({ active, payload, label }: TipProps) {

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -45,7 +46,8 @@ def client():
         from openai import OpenAI
         cfg = settings.llm
         # retries are handled by walking the model chain instead
-        _client = OpenAI(api_key=cfg["api_key"], base_url=cfg["base_url"], timeout=45, max_retries=0)
+        _client = OpenAI(api_key=cfg["api_key"], base_url=cfg["base_url"],
+                         timeout=20 if os.environ.get("VERCEL") else 45, max_retries=0)
     return _client
 
 

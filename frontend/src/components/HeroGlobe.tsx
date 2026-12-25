@@ -17,7 +17,7 @@ function slerp(lat1: number, lon1: number, lat2: number, lon2: number, t: number
   return [Math.atan2(z, Math.hypot(x, y)) / RAD, Math.atan2(y, x) / RAD];
 }
 
-/** Rotating orthographic globe (canvas 2D) of real hubs and analysed routes, drag to spin. */
+/** Rotating soft-pastel porcelain & sky-glass orthographic globe (canvas 2D) of real hubs and analysed routes, drag to spin. */
 export default function HeroGlobe({ routes, hubs }: { routes: GlobeRoute[]; hubs: GlobeHub[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const state = useRef({ rotLon: -20, rotLat: 18, drag: false, lastX: 0, lastY: 0, vel: 0.06 });
@@ -27,10 +27,10 @@ export default function HeroGlobe({ routes, hubs }: { routes: GlobeRoute[]; hubs
     const ctx = canvas.getContext("2d")!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, size = 0, dpr = 1;
-    const paths = routes.slice(0, 160).map((r) => {
+    const paths = routes.slice(0, 160).map((r, idx) => {
       const pts: [number, number][] = [];
       for (let i = 0; i <= 40; i++) pts.push(slerp(r.o_lat, r.o_lon, r.d_lat, r.d_lon, i / 40));
-      return { pts, speed: 0.00006 + Math.random() * 0.00008, off: Math.random() };
+      return { pts, speed: 0.00006 + Math.random() * 0.00008, off: Math.random(), mint: idx % 3 === 0 };
     });
     // graticule dots for the sphere texture
     const dots: [number, number][] = [];
@@ -57,23 +57,36 @@ export default function HeroGlobe({ routes, hubs }: { routes: GlobeRoute[]; hubs
       if (!s.drag && !reduced) s.rotLon += s.vel;
       const c = size / 2, R = size * 0.42;
       ctx.clearRect(0, 0, size, size);
-      // atmosphere glow
-      const atm = ctx.createRadialGradient(c, c, R * 0.85, c, c, R * 1.25);
-      atm.addColorStop(0, "rgba(139,108,240,0.35)"); atm.addColorStop(1, "rgba(139,108,240,0)");
-      ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(c, c, R * 1.25, 0, Math.PI * 2); ctx.fill();
-      // sphere body
-      const body = ctx.createRadialGradient(c - R * 0.35, c - R * 0.35, R * 0.1, c, c, R);
-      body.addColorStop(0, "#2a1d52"); body.addColorStop(0.7, "#120c24"); body.addColorStop(1, "#07050c");
-      ctx.fillStyle = body; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(196,176,255,0.25)"; ctx.lineWidth = 1; ctx.stroke();
-      // dot texture
+
+      // soft pastel atmosphere halo
+      const atm = ctx.createRadialGradient(c, c, R * 0.82, c, c, R * 1.28);
+      atm.addColorStop(0, "rgba(165,148,249,0.28)");
+      atm.addColorStop(0.55, "rgba(179,221,252,0.16)");
+      atm.addColorStop(1, "rgba(165,148,249,0)");
+      ctx.fillStyle = atm;
+      ctx.beginPath(); ctx.arc(c, c, R * 1.28, 0, Math.PI * 2); ctx.fill();
+
+      // luminous porcelain-sky sphere body
+      const body = ctx.createRadialGradient(c - R * 0.34, c - R * 0.34, R * 0.08, c, c, R);
+      body.addColorStop(0, "#ffffff");
+      body.addColorStop(0.45, "#ece7fe");
+      body.addColorStop(0.82, "#d4e6fd");
+      body.addColorStop(1, "#d8cbf8");
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(124,106,230,0.34)";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // graticule dot texture
       for (const [lat, lon] of dots) {
         const [x, y, z] = project(lat, lon, R, c);
         if (z <= 0) continue;
-        ctx.fillStyle = `rgba(196,176,255,${0.08 + z * 0.18})`;
-        ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+        ctx.fillStyle = `rgba(99,82,212,${0.10 + z * 0.22})`;
+        ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
       }
-      // routes
+
+      // great-circle routes & moving pastel aircraft beacons
       for (const p of paths) {
         ctx.beginPath();
         let pen = false;
@@ -81,29 +94,47 @@ export default function HeroGlobe({ routes, hubs }: { routes: GlobeRoute[]; hubs
           const [x, y, z] = project(lat, lon, R, c);
           if (z > 0) { pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } else pen = false;
         }
-        ctx.strokeStyle = "rgba(230,193,90,0.22)"; ctx.lineWidth = 0.8; ctx.stroke();
-        // moving aircraft
+        ctx.strokeStyle = p.mint ? "rgba(54,169,160,0.26)" : "rgba(224,139,103,0.32)";
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+
+        // moving aircraft glow
         const t = (now * p.speed + p.off) % 1;
         const idx = Math.floor(t * (p.pts.length - 1));
         const [x, y, z] = project(p.pts[idx][0], p.pts[idx][1], R, c);
         if (z > 0) {
-          const g = ctx.createRadialGradient(x, y, 0, x, y, 5);
-          g.addColorStop(0, "rgba(255,236,180,1)"); g.addColorStop(1, "rgba(230,193,90,0)");
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          const g = ctx.createRadialGradient(x, y, 0, x, y, 6);
+          if (p.mint) {
+            g.addColorStop(0, "rgba(46,154,146,0.95)");
+            g.addColorStop(1, "rgba(121,212,199,0)");
+          } else {
+            g.addColorStop(0, "rgba(224,125,86,0.95)");
+            g.addColorStop(1, "rgba(247,183,150,0)");
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2); ctx.fill();
         }
       }
+
       // hubs
       for (const h of hubs) {
         const [x, y, z] = project(h.lat, h.lon, R, c);
         if (z <= 0) continue;
-        const r = 1.2 + ((h.hub_score ?? 80) / 100) * 1.8;
-        ctx.fillStyle = `rgba(166,140,255,${0.5 + z * 0.5})`;
+        const r = 1.4 + ((h.hub_score ?? 80) / 100) * 2.1;
+        ctx.fillStyle = `rgba(104,86,222,${0.48 + z * 0.48})`;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       }
-      // specular rim
-      const rim = ctx.createRadialGradient(c + R * 0.4, c + R * 0.5, R * 0.2, c, c, R);
-      rim.addColorStop(0, "rgba(224,70,75,0)"); rim.addColorStop(1, "rgba(224,70,75,0.12)");
-      ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+
+      // warm blush-peach specular rim on lower limb
+      const rim = ctx.createRadialGradient(c + R * 0.42, c + R * 0.48, R * 0.15, c, c, R);
+      rim.addColorStop(0, "rgba(247,183,150,0)");
+      rim.addColorStop(0.7, "rgba(247,183,150,0.06)");
+      rim.addColorStop(1, "rgba(242,153,171,0.22)");
+      ctx.fillStyle = rim;
+      ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+
       raf = requestAnimationFrame(draw);
     };
 

@@ -63,13 +63,14 @@ export function Card({ title, subtitle, actions, children, className, badge }:
 
 export function Stat({ label, value, sub, icon, accent }:
   { label: ReactNode; value: ReactNode; sub?: ReactNode; icon?: ReactNode; accent?: "gold" | "red" | "teal" }) {
-  const bg = accent === "gold" ? "rgba(184,132,26,0.18)" : accent === "red" ? "rgba(224,70,75,0.16)" : accent === "teal" ? "rgba(31,158,166,0.18)" : undefined;
-  const fg = accent === "gold" ? "#f3d98a" : accent === "red" ? "#ffb3b5" : accent === "teal" ? "#9fe6e9" : undefined;
+  const bg = accent === "gold" ? "var(--peach-soft)" : accent === "red" ? "var(--rose-soft)" : accent === "teal" ? "var(--mint-soft)" : undefined;
+  const fg = accent === "gold" ? "var(--gold-deep)" : accent === "red" ? "var(--red)" : accent === "teal" ? "var(--teal)" : undefined;
+  const bd = accent === "gold" ? "rgba(224,139,103,0.34)" : accent === "red" ? "rgba(212,93,117,0.32)" : accent === "teal" ? "rgba(54,169,160,0.32)" : undefined;
   return (
     <div className="glass stat hover-lift">
       <div className="row between">
         <div className="stat-label">{label}</div>
-        {icon && <div className="stat-icon" style={{ background: bg, color: fg }}>{icon}</div>}
+        {icon && <div className="stat-icon" style={{ background: bg, color: fg, borderColor: bd }}>{icon}</div>}
       </div>
       <div className="stat-value">{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}
